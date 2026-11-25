@@ -1,6 +1,8 @@
 package bot;
 
 import java.util.Scanner;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import engine.VueJoueur;
 import engine.VueJoueur.Phase;
@@ -8,6 +10,12 @@ import model.Strategie;
 import ui.AffichageConsole;
 
 public class JoueurHumainConsole implements Strategie {
+	private Scanner scanner;
+
+	public JoueurHumainConsole(Scanner s) {
+		scanner = s;
+	}
+
 	public int[] choisirCartesEchange(VueJoueur vue) {
 		int[] selectionJoueur = replEchange(vue);
 		return selectionJoueur;
@@ -26,6 +34,40 @@ public class JoueurHumainConsole implements Strategie {
 	 */
 	private int[] replEchange(VueJoueur vue) {
 
+		while (true) {
+
+			AffichageConsole.afficherAide(vue.phase());
+			System.out.print(">> ");
+			String reponse = scanner.nextLine();
+
+			boolean valide = reponseValide(reponse, vue.phase());
+
+			// Cas non valide
+			if (!valide) {
+				System.out.println("Choix invalide.");
+				scanner.reset();
+				continue;
+			}
+
+			// Cas valide
+			String[] arguments = reponse.split(" ");
+
+			// Cas d'une séléction
+			if (arguments.length == 3) {
+				return new int[] { Integer.parseInt(arguments[0]), Integer.parseInt(arguments[1]),
+						Integer.parseInt(arguments[2]) };
+			}
+
+			// Cas d'une demande de vue
+			switch (arguments[0]) {
+			case "equipe" -> {
+				AffichageConsole.afficherEquipe(vue);
+			}
+			default -> throw new IllegalArgumentException("Option inconnue : " + arguments[0]);
+			}
+
+			scanner.reset();
+		}
 	}
 
 	/*
@@ -36,21 +78,64 @@ public class JoueurHumainConsole implements Strategie {
 	 */
 	private int replTour(VueJoueur vue) {
 
+		while (true) {
+
+			AffichageConsole.afficherAide(vue.phase());
+			System.out.print(">> ");
+			String reponse = scanner.nextLine();
+
+			boolean valide = reponseValide(reponse, vue.phase());
+
+			// Cas non valide
+			if (!valide) {
+				System.out.println("Choix invalide.");
+				scanner.reset();
+				continue;
+			}
+
+			// Cas valide
+			String[] arguments = reponse.split(" ");
+
+			switch (arguments[0]) {
+			case "equipe" -> {
+				AffichageConsole.afficherEquipe(vue);
+			}
+			default -> {
+				return Integer.parseInt(arguments[0]);
+			}
+			}
+
+			scanner.reset();
+		}
+
 	}
 
 	/*
-	 * ! \brief Récupère une entrée sur l'entrée standard et affiche l'aide
-	 * appropriée.
+	 * ! \brief Valide la réponse entrée sur l'entrée standard par rapport à la
+	 * phase.
 	 * 
-	 * \param phase Phase actuelle, utile à l'affichage d'aide.
+	 * \param input Réponse de l(entrée standard. \param phase Phase actuelle, utile
+	 * à l'affichage d'aide.
+	 * 
+	 * \return Booléen si la réponse est valide ou non.
 	 */
-	private String stdInInput(Phase phase) {
-		System.out.flush();
-		AffichageConsole.afficheAide(phase);
-		Scanner scanner = new Scanner(System.in);
-		System.out.print(">> ");
+	private boolean reponseValide(String input, Phase phase) {
+		Pattern pattern = Pattern.compile(".");
+		switch (phase) {
+		case ECHANGE -> {
+			String choix = "[1-9]{1,2} [1-9]{1,2} [1-9]{1,2}";
+			String statsEquipe = "equipe";
+			String statsJoueur = "stats";
 
-		String input = scanner.next();
-		return input;
+			pattern = Pattern.compile(choix + "|" + statsEquipe + "|" + statsJoueur);
+		}
+		case JEU -> {
+			pattern = Pattern.compile(".");
+		}
+		}
+
+		Matcher matcher = pattern.matcher(input);
+
+		return matcher.find();
 	}
 }
