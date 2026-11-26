@@ -35,6 +35,7 @@ public class JoueurHumainConsole implements Strategie {
 	private int[] replEchange(VueJoueur vue) {
 
 		while (true) {
+			attendreJoueur(vue);
 
 			AffichageConsole.afficherAide(vue.phase(), vue);
 			AffichageConsole.afficherMain(vue);
@@ -80,6 +81,8 @@ public class JoueurHumainConsole implements Strategie {
 	private int replTour(VueJoueur vue) {
 
 		while (true) {
+			attendreJoueur(vue);
+
 			AffichageConsole.afficherPliEnCours(vue);
 			AffichageConsole.afficherAide(vue.phase(), vue);
 			AffichageConsole.afficherMain(vue);
@@ -141,5 +144,12 @@ public class JoueurHumainConsole implements Strategie {
 		Matcher matcher = pattern.matcher(input);
 
 		return matcher.find();
+	}
+
+	private void attendreJoueur(VueJoueur vue) {
+		AffichageConsole.affichageAttente(vue);
+		scanner.nextLine();
+		scanner.reset();
+		AffichageConsole.clearConsole();
 	}
 }

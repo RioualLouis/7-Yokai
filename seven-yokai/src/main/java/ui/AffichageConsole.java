@@ -120,6 +120,14 @@ public class AffichageConsole implements ObservateurPartie {
 	}
 
 	/*
+	 * ! \brief Affiche un message en attente d'un joueur
+	 */
+	public static void affichageAttente(VueJoueur vue) {
+		String joueur = vue.noms().get(vue.idJoueur());
+		System.out.println("En attente de " + joueur + StringFormat.std(" (Appuyer sur ENTRÉE pour continuer)"));
+	}
+
+	/*
 	 * ! \brief Vide la console.
 	 */
 	public static void clearConsole() {
