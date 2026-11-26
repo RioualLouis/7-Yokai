@@ -16,7 +16,7 @@ public class AffichageConsole implements ObservateurPartie {
 	 */
 	@Override
 	public void cartePosee(Joueur joueur, Carte carte) {
-		System.out.println("\t" + StringFormat.joueur(joueur.getName()) + StringFormat.std(" joue la carte ")
+		System.out.println("\t" + StringFormat.joueur(joueur.getName(), 0) + StringFormat.std(" joue la carte ")
 				+ carte.num() + " " + StringFormat.famille(carte.famille()));
 	}
 
@@ -27,7 +27,7 @@ public class AffichageConsole implements ObservateurPartie {
 	 */
 	@Override
 	public void pliRemporte(Joueur joueur) {
-		System.out.println(StringFormat.joueur(joueur.getName()) + StringFormat.std(" Remporte le pli !\n"));
+		System.out.println(StringFormat.joueur(joueur.getName(), 0) + StringFormat.std(" Remporte le pli !\n"));
 	}
 
 	/*
@@ -86,7 +86,8 @@ public class AffichageConsole implements ObservateurPartie {
 				+ ") ------------------------------------------------------");
 		for (CartePosee carte : vue.pliCourant()) {
 			String joueur = vue.noms().get(carte.idJoueur());
-			System.out.println("\t" + StringFormat.joueur(joueur) + StringFormat.std(" joue la carte ")
+			int equipe = (carte.idJoueur() == (vue.idJoueur() + 2) % vue.noms().size()) ? 1 : 2;
+			System.out.println("\t" + StringFormat.joueur(joueur, equipe) + StringFormat.std(" joue la carte ")
 					+ carte.carte().num() + " " + StringFormat.famille(carte.carte().famille()));
 		}
 	}
