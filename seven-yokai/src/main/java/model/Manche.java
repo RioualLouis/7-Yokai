@@ -77,8 +77,7 @@ public class Manche {
 		observateurs.forEach(o -> o.atoutRevele(atout));
 
 		// Échange de cartes entre les joueurs.
-		// Construction de la vue pour le joueur.
-		for (Equipe equipe : equipes) {
+		for (Equipe equipe : this.equipes) {
 			echangerCartes(equipe.getSlot1(), equipe.getSlot2());
 		}
 	}

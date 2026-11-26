@@ -30,6 +30,7 @@ public class Joueur {
 	 * La main d'un joueur ne peut contenir que 12 cartes au maximum.
 	 */
 	public Joueur(int id, Strategie jType, Equipe jEquipe, String inputName) {
+		this.id = id;
 		this.name = inputName;
 		type = jType;
 		equipe = jEquipe;
