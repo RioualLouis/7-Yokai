@@ -36,7 +36,8 @@ public class JoueurHumainConsole implements Strategie {
 
 		while (true) {
 
-			AffichageConsole.afficherAide(vue.phase());
+			AffichageConsole.afficherAide(vue.phase(), vue);
+			AffichageConsole.afficherMain(vue);
 			System.out.print(">> ");
 			String reponse = scanner.nextLine();
 
@@ -54,17 +55,17 @@ public class JoueurHumainConsole implements Strategie {
 
 			// Cas d'une séléction
 			if (arguments.length == 3) {
+				AffichageConsole.clearConsole();
+				System.out.println("");
 				return new int[] { Integer.parseInt(arguments[0]), Integer.parseInt(arguments[1]),
 						Integer.parseInt(arguments[2]) };
 			}
 
 			// Cas d'une demande de vue
-			switch (arguments[0]) {
-			case "equipe" -> {
-				AffichageConsole.afficherEquipe(vue);
-			}
-			default -> throw new IllegalArgumentException("Option inconnue : " + arguments[0]);
-			}
+			// switch (arguments[0]) {
+			// default -> throw new IllegalArgumentException("Option inconnue : " +
+			// arguments[0]);
+			// }
 
 			scanner.reset();
 		}
@@ -79,8 +80,10 @@ public class JoueurHumainConsole implements Strategie {
 	private int replTour(VueJoueur vue) {
 
 		while (true) {
-
-			AffichageConsole.afficherAide(vue.phase());
+			AffichageConsole.afficherPliEnCours(vue);
+			AffichageConsole.afficherAide(vue.phase(), vue);
+			AffichageConsole.afficherMain(vue);
+			AffichageConsole.afficherCartesJouables(vue);
 			System.out.print(">> ");
 			String reponse = scanner.nextLine();
 
@@ -98,9 +101,10 @@ public class JoueurHumainConsole implements Strategie {
 
 			switch (arguments[0]) {
 			case "equipe" -> {
-				AffichageConsole.afficherEquipe(vue);
+				AffichageConsole.clearConsole();
 			}
 			default -> {
+				AffichageConsole.clearConsole();
 				return Integer.parseInt(arguments[0]);
 			}
 			}
@@ -123,7 +127,7 @@ public class JoueurHumainConsole implements Strategie {
 		Pattern pattern = Pattern.compile(".");
 		switch (phase) {
 		case ECHANGE -> {
-			String choix = "[1-9]{1,2} [1-9]{1,2} [1-9]{1,2}";
+			String choix = "[0-9]{1,2} [0-9]{1,2} [0-9]{1,2}";
 			String statsEquipe = "equipe";
 			String statsJoueur = "stats";
 
