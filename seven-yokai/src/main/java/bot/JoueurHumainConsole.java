@@ -1,5 +1,6 @@
 package bot;
 
+import java.util.List;
 import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -34,15 +35,16 @@ public class JoueurHumainConsole implements Strategie {
 	 */
 	private int[] replEchange(VueJoueur vue) {
 
+		attendreJoueur(vue);
+
 		while (true) {
-			attendreJoueur(vue);
 
 			AffichageConsole.afficherAide(vue.phase(), vue);
 			AffichageConsole.afficherMain(vue);
 			System.out.print(">> ");
 			String reponse = scanner.nextLine();
 
-			boolean valide = reponseValide(reponse, vue.phase());
+			boolean valide = reponseValide(reponse, vue.phase(), List.of());
 
 			// Cas non valide
 			if (!valide) {
@@ -80,9 +82,9 @@ public class JoueurHumainConsole implements Strategie {
 	 */
 	private int replTour(VueJoueur vue) {
 
-		while (true) {
-			attendreJoueur(vue);
+		attendreJoueur(vue);
 
+		while (true) {
 			AffichageConsole.afficherPliEnCours(vue);
 			AffichageConsole.afficherAide(vue.phase(), vue);
 			AffichageConsole.afficherMain(vue);
@@ -90,7 +92,7 @@ public class JoueurHumainConsole implements Strategie {
 			System.out.print(">> ");
 			String reponse = scanner.nextLine();
 
-			boolean valide = reponseValide(reponse, vue.phase());
+			boolean valide = reponseValide(reponse, vue.phase(), vue.indicesJouables());
 
 			// Cas non valide
 			if (!valide) {
@@ -126,7 +128,7 @@ public class JoueurHumainConsole implements Strategie {
 	 * 
 	 * \return Booléen si la réponse est valide ou non.
 	 */
-	private boolean reponseValide(String input, Phase phase) {
+	private boolean reponseValide(String input, Phase phase, List<Integer> indicesJouables) {
 		Pattern pattern = Pattern.compile(".");
 		switch (phase) {
 		case ECHANGE -> {
@@ -137,7 +139,12 @@ public class JoueurHumainConsole implements Strategie {
 			pattern = Pattern.compile(choix + "|" + statsEquipe + "|" + statsJoueur);
 		}
 		case JEU -> {
-			pattern = Pattern.compile(".");
+			String choix = "";
+			for (int i = 0; i < indicesJouables.size(); i++) {
+				choix += (i < indicesJouables.size() - 1) ? indicesJouables.get(i) + "|" : indicesJouables.get(i);
+			}
+
+			pattern = Pattern.compile(choix);
 		}
 		}
 
