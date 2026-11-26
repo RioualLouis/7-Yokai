@@ -60,7 +60,9 @@ public class AffichageConsole implements ObservateurPartie {
 		switch (phase) {
 		case ECHANGE -> {
 			System.out.println(StringFormat.std("Tour de " + vue.noms().get(vue.idJoueur()))
-					+ StringFormat.emph(" --- Phase d'échange -------------------------------------------"));
+					+ StringFormat.emph(" --- Phase d'échange - ") + "(Atout " + vue.valeurAtout() + " "
+					+ StringFormat.famille(vue.couleurAtout()) + ")"
+					+ StringFormat.emph(" ------------------------------------------"));
 			System.out.println("  _ _ _  " + StringFormat.std("Indices des trois cartes à échanger.\t"));
 		}
 		case JEU -> {

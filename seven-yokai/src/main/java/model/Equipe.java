@@ -124,5 +124,8 @@ public class Equipe {
 	public void prepNouvelleManche() {
 		this.bossGagnes = 0;
 		this.plisGagnes = 0;
+
+		slot1.reinitialiserMain();
+		slot2.reinitialiserMain();
 	}
 }

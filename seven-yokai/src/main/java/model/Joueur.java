@@ -113,7 +113,12 @@ public class Joueur {
 		triMain(main);
 	}
 
-	private void triMain(List<Carte> main) {
+	public void reinitialiserMain() {
+		while (main.size() > 0)
+			main.removeFirst();
+	}
+
+	public void triMain(List<Carte> main) {
 		for (int i = 1; i < main.size(); i++) {
 			Carte key = main.get(i);
 			int j = i - 1;
