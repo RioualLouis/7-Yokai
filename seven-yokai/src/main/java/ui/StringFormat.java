@@ -13,8 +13,8 @@ public class StringFormat {
 	private static String HIGHLIGHT = "\u001B[38;5;14m";
 	private static String MAJOR = "\u001B[38;5;221m";
 
-	private static String TEAM1 = "\u001B[38;2;0;148;255m";
-	private static String TEAM2 = "\u001B[38;2;255;87;20m";
+	private static String ALLIES = "\u001B[38;2;0;148;255m";
+	private static String ADVERSAIRES = "\u001B[38;2;255;87;20m";
 
 	/*
 	 * ! \brief Applique le formatage pour un texte standard.
@@ -52,10 +52,10 @@ public class StringFormat {
 		String teamColor;
 		switch (equipe) {
 		case 1 -> {
-			teamColor = TEAM1;
+			teamColor = ALLIES;
 		}
 		case 2 -> {
-			teamColor = TEAM2;
+			teamColor = ADVERSAIRES;
 		}
 		default -> {
 			teamColor = "";

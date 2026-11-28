@@ -9,9 +9,10 @@ import model.Famille;
 import model.Joueur;
 import model.Manche;
 import model.Pli;
+import model.Strategie;
 
-public record VueJoueur(Phase phase, int idJoueur, int idPartenaire, List<String> noms, List<Carte> main,
-		List<Integer> indicesJouables, int valeurAtout, Famille couleurAtout, Famille familePli,
+public record VueJoueur(Phase phase, int idJoueur, Strategie typeJoueur, int idPartenaire, List<String> noms,
+		List<Carte> main, List<Integer> indicesJouables, int valeurAtout, Famille couleurAtout, Famille familePli,
 		List<CartePosee> pliCourant, List<PliTermine> historique, Score scoreEquipe, Score scoreAdverse) {
 
 	// Permet au liste entrées d'être non modifiables
@@ -39,6 +40,7 @@ public record VueJoueur(Phase phase, int idJoueur, int idPartenaire, List<String
 	public static VueJoueur construireVue(int idJoueur, Phase phase, Manche manche, Pli pli,
 			List<Integer> indicesJouables) {
 		List<Joueur> participants = manche.getParticipants();
+		Strategie typeJoueur = participants.get(idJoueur).getStrategie();
 		int idPartenaire = (idJoueur + 2) % participants.size();
 		List<String> noms = new ArrayList<String>();
 		for (Joueur joueur : participants)
@@ -56,7 +58,7 @@ public record VueJoueur(Phase phase, int idJoueur, int idPartenaire, List<String
 		Score scoreAdverse = new Score(equipeAdverse.getPlisGagnes(), equipeAdverse.getBossGagnes(),
 				equipeAdverse.getManchesRemportees());
 
-		return new VueJoueur(phase, idJoueur, idPartenaire, noms, main, indicesJouables, valeurAtout, couleurAtout,
-				famillePli, pliCourant, historique, scoreEquipe, scoreAdverse);
+		return new VueJoueur(phase, idJoueur, typeJoueur, idPartenaire, noms, main, indicesJouables, valeurAtout,
+				couleurAtout, famillePli, pliCourant, historique, scoreEquipe, scoreAdverse);
 	}
 }

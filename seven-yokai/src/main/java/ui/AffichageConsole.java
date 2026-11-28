@@ -1,23 +1,19 @@
 package ui;
 
+import java.util.Scanner;
+
+import bot.JoueurHumainConsole;
 import engine.VueJoueur;
 import engine.VueJoueur.CartePosee;
-import engine.VueJoueur.Phase;
 import model.Carte;
-import model.Joueur;
+import model.Equipe;
+import model.Strategie;
 
 public class AffichageConsole implements ObservateurPartie {
+	private Scanner scanner;
 
-	/*
-	 * ! \brief Affiche qui a posé quelle carte dans la console.
-	 * 
-	 * \param joueur Joueur ayant joué la carte. \param carte Carte jouée par le
-	 * joueur.
-	 */
-	@Override
-	public void cartePosee(Joueur joueur, Carte carte) {
-		System.out.println("\t" + StringFormat.joueur(joueur.getName(), 0) + StringFormat.std(" joue la carte ")
-				+ carte.num() + " " + StringFormat.famille(carte.famille()));
+	public AffichageConsole(Scanner s) {
+		this.scanner = s;
 	}
 
 	/*
@@ -26,64 +22,137 @@ public class AffichageConsole implements ObservateurPartie {
 	 * \param joueur Joueur gagnant du pli.
 	 */
 	@Override
-	public void pliRemporte(Joueur joueur) {
-		System.out.println(StringFormat.joueur(joueur.getName(), 0) + StringFormat.std(" Remporte le pli !\n"));
+	public void pliRemporte(VueJoueur vueFinale, int idVainqueur) {
+
+		clearConsole();
+
+		System.out.println("\n--- Pli Terminé - (Atout " + vueFinale.valeurAtout() + " "
+				+ StringFormat.famille(vueFinale.couleurAtout())
+				+ ") ------------------------------------------------------");
+		for (CartePosee carte : vueFinale.pliCourant()) {
+			String joueur = vueFinale.noms().get(carte.idJoueur());
+
+			System.out.println("\t" + StringFormat.joueur(joueur, 0) + StringFormat.std(" joue la carte ")
+					+ carte.carte().num() + " " + StringFormat.famille(carte.carte().famille()));
+		}
+
+		System.out.println("\n" + StringFormat.emph(vueFinale.noms().get(idVainqueur) + " remporte le pli !\n"));
+
+		attente();
 	}
 
 	/*
 	 * ! \brief Affiche la fin de la manche dans la console.
 	 */
 	@Override
-	public void mancheRemportee() {
-		System.out.println(StringFormat.emph("== Manche terminée ! ==\n"));
+	public void mancheRemportee(Equipe gagnants) {
+		System.out.println(StringFormat.emph("== Manche terminée ==\n"));
+
+		System.out.println("L'équipe de " + StringFormat.joueur(gagnants.getSlot1().getName(), 0) + " et "
+				+ StringFormat.joueur(gagnants.getSlot2().getName(), 0) + " Remportent la manche !\n");
+
+		attente();
 	}
 
 	/*
-	 * ! \brief Annonce l'atout pour cette manche.
+	 * ! \brief Affiche les informations nécessaires au joueur pour la phase
+	 * d'échange.
 	 * 
-	 * \param atout La famille atout pour cette manche.
+	 * \param vue Vue du joueur dont c'est le tour.
 	 */
 	@Override
-	public void atoutRevele(Carte atout) {
-		System.out.println(StringFormat.std("La famille atout pour cette manche est : ") + atout.num() + " "
-				+ StringFormat.famille(atout.famille()));
+	public void echangeDebute(VueJoueur vue) {
+		// Attente du joueur avant d'afficher ses informations.
+		attenteJoueur(vue.noms().get(vue.idJoueur()), vue.typeJoueur());
+
+		clearConsole();
+
+		System.out.println(StringFormat.std("Tour de " + vue.noms().get(vue.idJoueur())));
+		System.out.println(StringFormat.emph(" --- Phase d'échange - ") + "(Atout " + vue.valeurAtout() + " "
+				+ StringFormat.famille(vue.couleurAtout()) + ")"
+				+ StringFormat.emph(" ------------------------------------------"));
+		System.out.println("  _ _ _  " + StringFormat.std("Indices des trois cartes à échanger.\t"));
+
+		afficherMain(vue);
+
+		System.out.print(">> ");
 	}
 
 	/*
-	 * ! \brief Affiche une aide pour la phase en cours.
+	 * ! \brief Affiche les informations nécessaires au joueur pour la phase
+	 * d'échange.
 	 * 
-	 * \param phase Phase en cours.
+	 * \param vue Vue du joueur ayant récupéré des cartes. \param
+	 * indicesNouvellesCartes Indices de ses nouvelles cartes.
 	 */
-	public static void afficherAide(Phase phase, VueJoueur vue) {
-		System.out.println("");
+	@Override
+	public void echangeTermine(VueJoueur vue, int[] indicesNouvellesCartes) {
+		// Attente du joueur avant d'afficher ses informations.
+		attenteJoueur(vue.noms().get(vue.idJoueur()), vue.typeJoueur());
 
-		switch (phase) {
-		case ECHANGE -> {
-			System.out.println(StringFormat.std("Tour de " + vue.noms().get(vue.idJoueur()))
-					+ StringFormat.emph(" --- Phase d'échange - ") + "(Atout " + vue.valeurAtout() + " "
-					+ StringFormat.famille(vue.couleurAtout()) + ")"
-					+ StringFormat.emph(" ------------------------------------------"));
-			System.out.println("  _ _ _  " + StringFormat.std("Indices des trois cartes à échanger.\t"));
-		}
-		case JEU -> {
-			int manchesEquipe = vue.scoreEquipe().nbManches();
-			int manchesAdverses = vue.scoreAdverse().nbManches();
+		clearConsole();
 
-			int plisEquipe = vue.scoreEquipe().nbPlis();
-			int plisAdverses = vue.scoreAdverse().nbPlis();
+		System.out.println(StringFormat.std("Tour de " + vue.noms().get(vue.idJoueur())));
+		System.out.println(" --- Résultat de l'échange -------------------------------");
+		afficherMain(vue);
+		System.out.println("--- Cartes récupérées --- ");
+		for (int indices : indicesNouvellesCartes) {
+			Carte carte = vue.main().get(indices);
+			System.out.print("\t" + StringFormat.std(indices + ": ") + carte.num() + " "
+					+ StringFormat.famille(carte.famille()));
+		}
 
-			int bossEquipe = vue.scoreEquipe().nbBoss();
-			int bossAdverses = vue.scoreAdverse().nbBoss();
-			System.out.println(StringFormat.std("Tour de " + vue.noms().get(vue.idJoueur())) + StringFormat.emph(
-					" --- Tour de jeu - (Manches : " + manchesEquipe + "|" + manchesAdverses + " ; Plis : " + plisEquipe
-							+ "|" + plisAdverses + " ; Boss : " + bossEquipe + "|" + bossAdverses + ") --------"));
-			System.out.println("  _  " + StringFormat.std("Indice de la carte à jouer.\t") + "  equipe  "
-					+ StringFormat.std("Afficher les statistiques de l'équipe."));
-		}
-		}
+		System.out.println();
+		attente(vue.typeJoueur());
+
+		clearConsole();
 	}
 
-	public static void afficherPliEnCours(VueJoueur vue) {
+	/*
+	 * ! \brief Affiche les informations nécessaires au joueur pendant son tour de
+	 * jeu.
+	 */
+	@Override
+	public void tourDebute(VueJoueur vue) {
+		int manchesEquipe = vue.scoreEquipe().nbManches();
+		int manchesAdverses = vue.scoreAdverse().nbManches();
+
+		int plisEquipe = vue.scoreEquipe().nbPlis();
+		int plisAdverses = vue.scoreAdverse().nbPlis();
+
+		int bossEquipe = vue.scoreEquipe().nbBoss();
+		int bossAdverses = vue.scoreAdverse().nbBoss();
+
+		// Attente du joueur avant d'afficher ses informations.
+		attenteJoueur(vue.noms().get(vue.idJoueur()), vue.typeJoueur());
+
+		clearConsole();
+
+		afficherPliEnCours(vue);
+
+		System.out.println(StringFormat.std("Tour de " + vue.noms().get(vue.idJoueur())));
+		System.out.println(StringFormat.emph(
+				" --- Tour de jeu - (Manches : " + manchesEquipe + "|" + manchesAdverses + " ; Plis : " + plisEquipe
+						+ "|" + plisAdverses + " ; Boss : " + bossEquipe + "|" + bossAdverses + ") --------"));
+		System.out.println("  _  " + StringFormat.std("Indice de la carte à jouer.\t"));
+
+		afficherMain(vue);
+		afficherCartesJouables(vue);
+
+		System.out.print(">> ");
+	}
+
+	/*
+	 * ! \brief Un choix invalide est indiqué au joueur et l'invite à rentrer un
+	 * nouveau choix.
+	 */
+	@Override
+	public void choixInvalide() {
+		System.out.println("Choix invalide.");
+		System.out.print(">> ");
+	}
+
+	private void afficherPliEnCours(VueJoueur vue) {
 		System.out.println("\n--- Pli - (Atout " + vue.valeurAtout() + " " + StringFormat.famille(vue.couleurAtout())
 				+ ") ------------------------------------------------------");
 		for (CartePosee carte : vue.pliCourant()) {
@@ -94,7 +163,7 @@ public class AffichageConsole implements ObservateurPartie {
 		}
 	}
 
-	public static void afficherCartesJouables(VueJoueur vue) {
+	private void afficherCartesJouables(VueJoueur vue) {
 		System.out.println(
 				StringFormat.std("=== Cartes Jouables ============================================================"));
 		for (int i = 0; i < vue.indicesJouables().size(); i++) {
@@ -108,7 +177,7 @@ public class AffichageConsole implements ObservateurPartie {
 	/*
 	 * ! \brief Affiche la main du joueur, avec les indices associés.
 	 */
-	public static void afficherMain(VueJoueur vue) {
+	private void afficherMain(VueJoueur vue) {
 		System.out.println(
 				StringFormat.std("\n--- Main -----------------------------------------------------------------------"));
 		for (int i = 0; i < vue.main().size(); i++) {
@@ -120,17 +189,39 @@ public class AffichageConsole implements ObservateurPartie {
 	}
 
 	/*
-	 * ! \brief Affiche un message en attente d'un joueur
+	 * ! \brief Attend l'intervention d'un joueur en particuler pour continuer.
 	 */
-	public static void affichageAttente(VueJoueur vue) {
-		String joueur = vue.noms().get(vue.idJoueur());
-		System.out.println("En attente de " + joueur + StringFormat.std(" (Appuyer sur ENTRÉE pour continuer)"));
+	private void attenteJoueur(String joueur, Strategie typeJoueur) {
+		if (typeJoueur.getClass() == JoueurHumainConsole.class) {
+			clearConsole();
+			System.out.println("En attente de " + joueur + StringFormat.std(" (Appuyer sur ENTRÉE pour continuer)"));
+			scanner.nextLine();
+		}
+	}
+
+	/*
+	 * ! \brief attend l'intervention d'un joueur pour continuer, si le joueur est
+	 * humain.
+	 */
+	private void attente(Strategie typeJoueur) {
+		if (typeJoueur.getClass() == JoueurHumainConsole.class) {
+			System.out.println(StringFormat.std("Appuyer sur ENTRÉE pour continuer"));
+			scanner.nextLine();
+		}
+	}
+
+	/*
+	 * ! \brief attend l'intervention d'un joueur pour continuer.
+	 */
+	private void attente() {
+		System.out.println(StringFormat.std("Appuyer sur ENTRÉE pour continuer"));
+		scanner.nextLine();
 	}
 
 	/*
 	 * ! \brief Vide la console.
 	 */
-	public static void clearConsole() {
+	private void clearConsole() {
 		for (int i = 0; i < 50; i++)
 			System.out.println("");
 	}

@@ -8,22 +8,25 @@ import java.util.regex.Pattern;
 import engine.VueJoueur;
 import engine.VueJoueur.Phase;
 import model.Strategie;
-import ui.AffichageConsole;
+import ui.ObservateurPartie;
 
 public class JoueurHumainConsole implements Strategie {
 	private Scanner scanner;
 
-	public JoueurHumainConsole(Scanner s) {
+	private List<ObservateurPartie> observateurs;
+
+	public JoueurHumainConsole(Scanner s, List<ObservateurPartie> obs) {
 		scanner = s;
+		this.observateurs = obs;
 	}
 
 	public int[] choisirCartesEchange(VueJoueur vue) {
-		int[] selectionJoueur = replEchange(vue);
+		int[] selectionJoueur = repl(vue);
 		return selectionJoueur;
 	}
 
 	public int choisirCarte(VueJoueur vue) {
-		int selectionJoueur = replTour(vue);
+		int selectionJoueur = repl(vue)[0];
 		return selectionJoueur;
 	}
 
@@ -33,70 +36,19 @@ public class JoueurHumainConsole implements Strategie {
 	 * 
 	 * \param vue Vue joueur servant à l'affichage pour le joueur.
 	 */
-	private int[] replEchange(VueJoueur vue) {
-
-		attendreJoueur(vue);
+	private int[] repl(VueJoueur vue) {
 
 		while (true) {
-
-			AffichageConsole.afficherAide(vue.phase(), vue);
-			AffichageConsole.afficherMain(vue);
-			System.out.print(">> ");
-			String reponse = scanner.nextLine();
-
-			boolean valide = reponseValide(reponse, vue.phase(), List.of());
-
-			// Cas non valide
-			if (!valide) {
-				System.out.println("Choix invalide.");
-				scanner.reset();
-				continue;
-			}
-
-			// Cas valide
-			String[] arguments = reponse.split(" ");
-
-			// Cas d'une séléction
-			if (arguments.length == 3) {
-				AffichageConsole.clearConsole();
-				System.out.println("");
-				return new int[] { Integer.parseInt(arguments[0]), Integer.parseInt(arguments[1]),
-						Integer.parseInt(arguments[2]) };
-			}
-
-			// Cas d'une demande de vue
-			// switch (arguments[0]) {
-			// default -> throw new IllegalArgumentException("Option inconnue : " +
-			// arguments[0]);
-			// }
-
-			scanner.reset();
-		}
-	}
-
-	/*
-	 * ! \brief Gère les entrées du joueur dans l'entrée standard pour renvoyer la
-	 * carte jouée par le joueur.
-	 * 
-	 * \param vue Vue joueur servant à l'affichage pour le joueur.
-	 */
-	private int replTour(VueJoueur vue) {
-
-		attendreJoueur(vue);
-
-		while (true) {
-			AffichageConsole.afficherPliEnCours(vue);
-			AffichageConsole.afficherAide(vue.phase(), vue);
-			AffichageConsole.afficherMain(vue);
-			AffichageConsole.afficherCartesJouables(vue);
-			System.out.print(">> ");
 			String reponse = scanner.nextLine();
 
 			boolean valide = reponseValide(reponse, vue.phase(), vue.indicesJouables());
 
 			// Cas non valide
 			if (!valide) {
-				System.out.println("Choix invalide.");
+
+				// Envoyer aux observateurs
+				observateurs.forEach(o -> o.choixInvalide());
+
 				scanner.reset();
 				continue;
 			}
@@ -104,19 +56,16 @@ public class JoueurHumainConsole implements Strategie {
 			// Cas valide
 			String[] arguments = reponse.split(" ");
 
-			switch (arguments[0]) {
-			case "equipe" -> {
-				AffichageConsole.clearConsole();
+			switch (vue.phase()) {
+			case ECHANGE -> {
+				return new int[] { Integer.parseInt(arguments[0]), Integer.parseInt(arguments[1]),
+						Integer.parseInt(arguments[2]) };
 			}
-			default -> {
-				AffichageConsole.clearConsole();
-				return Integer.parseInt(arguments[0]);
+			case JEU -> {
+				return new int[] { Integer.parseInt(arguments[0]) };
 			}
 			}
-
-			scanner.reset();
 		}
-
 	}
 
 	/*
@@ -129,14 +78,13 @@ public class JoueurHumainConsole implements Strategie {
 	 * \return Booléen si la réponse est valide ou non.
 	 */
 	private boolean reponseValide(String input, Phase phase, List<Integer> indicesJouables) {
-		Pattern pattern = Pattern.compile(".");
+		Pattern pattern = Pattern.compile("");
+
 		switch (phase) {
 		case ECHANGE -> {
 			String choix = "[0-9]{1,2} [0-9]{1,2} [0-9]{1,2}";
-			String statsEquipe = "equipe";
-			String statsJoueur = "stats";
 
-			pattern = Pattern.compile(choix + "|" + statsEquipe + "|" + statsJoueur);
+			pattern = Pattern.compile(choix);
 		}
 		case JEU -> {
 			String choix = "";
@@ -151,12 +99,5 @@ public class JoueurHumainConsole implements Strategie {
 		Matcher matcher = pattern.matcher(input);
 
 		return matcher.find();
-	}
-
-	private void attendreJoueur(VueJoueur vue) {
-		AffichageConsole.affichageAttente(vue);
-		scanner.nextLine();
-		scanner.reset();
-		AffichageConsole.clearConsole();
 	}
 }
