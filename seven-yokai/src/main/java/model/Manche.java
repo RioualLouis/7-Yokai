@@ -247,7 +247,7 @@ public class Manche {
 		switch (conditionFin) {
 		case 1 -> {
 			for (Equipe e : equipes) {
-				if (e.getBossGagnes() == 4)
+				if (e.getBossGagnes() >= 4)
 					gagnants = e;
 			}
 		}
@@ -275,7 +275,7 @@ public class Manche {
 		boolean cond2 = false;
 
 		for (Equipe e : equipes) {
-			cond1 = cond1 || e.getBossGagnes() == 4;
+			cond1 = cond1 || e.getBossGagnes() >= 4;
 			cond2 = cond2 || e.getPlisGagnes() == 7;
 		}
 
