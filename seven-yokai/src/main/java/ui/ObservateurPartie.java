@@ -1,5 +1,6 @@
 package ui;
 
+import engine.Aleatoire;
 import engine.VueJoueur;
 import model.Carte;
 import model.Equipe;
@@ -84,5 +85,19 @@ public interface ObservateurPartie {
 	 * joueur n'est pas valide.
 	 */
 	default void choixInvalide() {
+	}
+
+	/*
+	 * ! \brief Permet à l'observateur de réaliser une action lorsque la partie est
+	 * remportée
+	 */
+	default void partieRemportee(Equipe gagnants) {
+	}
+
+	/*
+	 * ! \brief Réalise une action quand la seed de génération aléatoire est
+	 * demandée.
+	 */
+	default void seed(Aleatoire random) {
 	}
 }

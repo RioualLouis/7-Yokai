@@ -7,7 +7,6 @@ import bot.BotAleatoire;
 import bot.JoueurHumainConsole;
 import model.Joueur;
 import ui.AffichageConsole;
-import ui.StringFormat;
 
 public class Main {
 	public static void main(String[] args) throws Exception {
@@ -29,7 +28,7 @@ public class Main {
 
 		// Ajout des joueurs (manuel) ----------
 
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < 2; i++) {
 			moteurDeJeu.ajouterParticipant(pseudosBot[i], new BotAleatoire(random));
 		}
 
@@ -37,13 +36,11 @@ public class Main {
 
 		moteurDeJeu.ajouterParticipant("Louis", new JoueurHumainConsole(scanner, List.of(affichageConsole)));
 
+		moteurDeJeu.ajouterParticipant("Baobab", new JoueurHumainConsole(scanner, List.of(affichageConsole)));
+
 		// ------------------------------------
 
-		Joueur[] gagnants = moteurDeJeu.lancerPartie();
-
-		System.out.println(StringFormat
-				.emph("Les gagnants sont ... " + gagnants[0].getName() + " et " + gagnants[1].getName() + " !"));
-		System.out.println(StringFormat.std("" + random.getSeed()));
+		moteurDeJeu.lancerPartie();
 
 		scanner.close();
 	}

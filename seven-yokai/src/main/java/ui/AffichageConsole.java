@@ -3,6 +3,7 @@ package ui;
 import java.util.Scanner;
 
 import bot.JoueurHumainConsole;
+import engine.Aleatoire;
 import engine.VueJoueur;
 import engine.VueJoueur.CartePosee;
 import model.Carte;
@@ -195,6 +196,25 @@ public class AffichageConsole implements ObservateurPartie {
 	public void choixInvalide() {
 		System.out.println("Choix invalide.");
 		System.out.print(">> ");
+	}
+
+	/*
+	 * ! \brief Annonce dans la console les gagnants de la partie.
+	 * 
+	 * \param gagnants Equipe gagnante
+	 */
+	@Override
+	public void partieRemportee(Equipe gagnants) {
+		System.out.println(StringFormat.emph("Les gagnants sont ... " + gagnants.getSlot1().getName() + " et "
+				+ gagnants.getSlot2().getName() + " !"));
+	}
+
+	/*
+	 * ! \brief Affiche la seed de génération aléatoire dans la console.
+	 */
+	@Override
+	public void seed(Aleatoire random) {
+		System.out.println(StringFormat.std("Seed : " + random.getSeed()));
 	}
 
 	private void afficherPliEnCours(VueJoueur vue) {
