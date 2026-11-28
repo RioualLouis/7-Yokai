@@ -29,14 +29,12 @@ public class Main {
 
 		// Ajout des joueurs (manuel) ----------
 
-		for (int i = 0; i < 3; i++) { // Type du joueur à modifier pour suivre les
-			// paramètres de la partie (bot ou joueur physique)
+		for (int i = 0; i < 2; i++) {
 			moteurDeJeu.ajouterParticipant(pseudosBot[i], new BotAleatoire(random));
 		}
 
 		// Ajout d'un joueur humain
-		// moteurDeJeu.ajouterParticipant("Aya", new JoueurHumainConsole(scanner,
-		// List.of(affichageConsole)));
+		moteurDeJeu.ajouterParticipant("Éléa", new JoueurHumainConsole(scanner, List.of(affichageConsole)));
 
 		moteurDeJeu.ajouterParticipant("Louis", new JoueurHumainConsole(scanner, List.of(affichageConsole)));
 

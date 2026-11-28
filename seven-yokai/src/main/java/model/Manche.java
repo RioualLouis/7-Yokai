@@ -171,6 +171,8 @@ public class Manche {
 				List.of());
 		VueJoueur vueJ2 = VueJoueur.construireVue(j2.getId(), Phase.ECHANGE, this, new Pli(this.observateurs),
 				List.of());
+		Carte[] cartesEchangeesJ1 = new Carte[3];
+		Carte[] cartesEchangeesJ2 = new Carte[3];
 
 		// Envoi aux observateurs :
 		this.observateurs.forEach(o -> o.echangeDebute(vueJ1));
@@ -181,17 +183,17 @@ public class Manche {
 		int[] indicesTeamMate2 = j2.getStrategie().choisirCartesEchange(vueJ2);
 
 		Carte[] tmp = new Carte[3];
-		for (int i = 0; i < indicesTeamMate1.length; i++)
-			tmp[i] = j1.getMain().get(indicesTeamMate1[i]);
+		for (int i = 0; i < indicesTeamMate1.length; i++) {
+			tmp[i] = j1.getCarte(indicesTeamMate1[i]);
+			cartesEchangeesJ1[i] = j1.getCarte(indicesTeamMate1[i]);
+		}
 
 		// Remplacer les cartes du joueur 1
 		for (int i = 0; i < indicesTeamMate1.length; i++) {
 			j1.remplacerCarte(indicesTeamMate1[i], j2.getCarte(indicesTeamMate2[i]));
+			cartesEchangeesJ2[i] = j2.getCarte(indicesTeamMate2[i]);
 		}
 		j1.triMain();
-
-		// Envoi aux observateurs :
-		this.observateurs.forEach(o -> o.echangeTermine(vueJ1, indicesTeamMate1));
 
 		// Remplacer les cartes du joueur 2
 		for (int i = 0; i < indicesTeamMate2.length; i++) {
@@ -199,8 +201,15 @@ public class Manche {
 		}
 		j2.triMain();
 
+		// Construction des vue de fin d'échange.
+		VueJoueur vueFinJ1 = VueJoueur.construireVue(j1.getId(), Phase.ECHANGE, this, new Pli(this.observateurs),
+				List.of());
+		VueJoueur vueFinJ2 = VueJoueur.construireVue(j2.getId(), Phase.ECHANGE, this, new Pli(this.observateurs),
+				List.of());
+
 		// Envoi aux observateurs :
-		this.observateurs.forEach(o -> o.echangeTermine(vueJ2, indicesTeamMate2));
+		this.observateurs.forEach(o -> o.echangeTermine(vueFinJ1, cartesEchangeesJ2));
+		this.observateurs.forEach(o -> o.echangeTermine(vueFinJ2, cartesEchangeesJ1));
 	}
 
 	/*

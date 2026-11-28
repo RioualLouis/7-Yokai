@@ -86,20 +86,18 @@ public class AffichageConsole implements ObservateurPartie {
 	 * indicesNouvellesCartes Indices de ses nouvelles cartes.
 	 */
 	@Override
-	public void echangeTermine(VueJoueur vue, int[] indicesNouvellesCartes) {
+	public void echangeTermine(VueJoueur vue, Carte[] nouvellesCartes) {
 		// Attente du joueur avant d'afficher ses informations.
 		attenteJoueur(vue.noms().get(vue.idJoueur()), vue.typeJoueur());
 
 		clearConsole();
 
 		System.out.println(StringFormat.std("Tour de " + vue.noms().get(vue.idJoueur())));
-		System.out.println(" --- Résultat de l'échange -------------------------------");
+		System.out.println(" --- Résultat de l'échange -----------------------------------------------------");
 		afficherMain(vue);
-		System.out.println("--- Cartes récupérées --- ");
-		for (int indices : indicesNouvellesCartes) {
-			Carte carte = vue.main().get(indices);
-			System.out.print("\t" + StringFormat.std(indices + ": ") + carte.num() + " "
-					+ StringFormat.famille(carte.famille()));
+		System.out.println("-------- Cartes récupérées -------- ");
+		for (Carte carte : nouvellesCartes) {
+			System.out.print("\t" + carte.num() + " " + StringFormat.famille(carte.famille()));
 		}
 
 		System.out.println();
@@ -205,7 +203,7 @@ public class AffichageConsole implements ObservateurPartie {
 	 */
 	private void attente(Strategie typeJoueur) {
 		if (typeJoueur.getClass() == JoueurHumainConsole.class) {
-			System.out.println(StringFormat.std("Appuyer sur ENTRÉE pour continuer"));
+			System.out.println(StringFormat.std("\nAppuyez sur ENTRÉE pour continuer"));
 			scanner.nextLine();
 		}
 	}
@@ -214,7 +212,7 @@ public class AffichageConsole implements ObservateurPartie {
 	 * ! \brief attend l'intervention d'un joueur pour continuer.
 	 */
 	private void attente() {
-		System.out.println(StringFormat.std("Appuyer sur ENTRÉE pour continuer"));
+		System.out.println(StringFormat.std("\nAppuyez sur ENTRÉE pour continuer"));
 		scanner.nextLine();
 	}
 

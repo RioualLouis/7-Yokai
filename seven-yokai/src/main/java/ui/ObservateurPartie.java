@@ -60,7 +60,7 @@ public interface ObservateurPartie {
 	 * \param vue Vue du joueur ayant récupéré des cartes. \param
 	 * indicesNouvellesCartes Indices de ses nouvelles cartes.
 	 */
-	default void echangeTermine(VueJoueur vue, int[] indicesNouvellesCartes) {
+	default void echangeTermine(VueJoueur vue, Carte[] nouvellesCartes) {
 	}
 
 	/*
