@@ -7,6 +7,7 @@ import engine.VueJoueur;
 import engine.VueJoueur.CartePosee;
 import model.Carte;
 import model.Equipe;
+import model.Famille;
 import model.Strategie;
 
 public class AffichageConsole implements ObservateurPartie {
@@ -71,7 +72,8 @@ public class AffichageConsole implements ObservateurPartie {
 		System.out.println(StringFormat.emph(" --- Phase d'échange - ") + "(Atout " + vue.valeurAtout() + " "
 				+ StringFormat.famille(vue.couleurAtout()) + ")"
 				+ StringFormat.emph(" ------------------------------------------"));
-		System.out.println("  _ _ _  " + StringFormat.std("Indices des trois cartes à échanger.\t"));
+		System.out.println("  _ _ _  " + StringFormat.std("Indices des trois cartes à échanger.\t") + "  r  "
+				+ StringFormat.std("Répartition des cartes par couleur\t"));
 
 		afficherMain(vue);
 
@@ -132,11 +134,56 @@ public class AffichageConsole implements ObservateurPartie {
 		System.out.println(StringFormat.emph(
 				" --- Tour de jeu - (Manches : " + manchesEquipe + "|" + manchesAdverses + " ; Plis : " + plisEquipe
 						+ "|" + plisAdverses + " ; Boss : " + bossEquipe + "|" + bossAdverses + ") --------"));
-		System.out.println("  _  " + StringFormat.std("Indice de la carte à jouer.\t"));
+		System.out.println("  _  " + StringFormat.std("Indice de la carte à jouer\t") + "  r  "
+				+ StringFormat.std("Répartition des cartes par couleur\t"));
 
 		afficherMain(vue);
 		afficherCartesJouables(vue);
 
+		System.out.print(">> ");
+	}
+
+	/*
+	 * ! \brief Permet à l'observateur de réaliser une action lorsque la grille de
+	 * répartition des cartes est demandée.
+	 */
+	public void grilleCartesDemandee() {
+		System.out.println("       1  2  3  4  5  6  7  8  9 10 11 12 13");
+		System.out.println(StringFormat.famille(Famille.VERT) + "   " + StringFormat.famille("+", Famille.VERT) + "  "
+				+ StringFormat.famille("+", Famille.VERT) + "  " + StringFormat.famille("+", Famille.VERT) + "  "
+				+ StringFormat.famille("+", Famille.VERT) + "  " + StringFormat.famille("+", Famille.VERT) + "  "
+				+ StringFormat.famille("+", Famille.VERT) + "  " + StringFormat.famille("+", Famille.VERT)
+				+ "  -  -  -  -  -  -");
+		System.out.println(StringFormat.famille(Famille.GRIS) + "   -  " + StringFormat.famille("+", Famille.GRIS)
+				+ "  " + StringFormat.famille("+", Famille.GRIS) + "  " + StringFormat.famille("+", Famille.GRIS) + "  "
+				+ StringFormat.famille("+", Famille.GRIS) + "  " + StringFormat.famille("+", Famille.GRIS) + "  "
+				+ StringFormat.famille("+", Famille.GRIS) + "  " + StringFormat.famille("+", Famille.GRIS)
+				+ "  -  -  -  -  -");
+		System.out.println(StringFormat.famille(Famille.ROSE) + "   -  -  " + StringFormat.famille("+", Famille.ROSE)
+				+ "  " + StringFormat.famille("+", Famille.ROSE) + "  " + StringFormat.famille("+", Famille.ROSE) + "  "
+				+ StringFormat.famille("+", Famille.ROSE) + "  " + StringFormat.famille("+", Famille.ROSE) + "  "
+				+ StringFormat.famille("+", Famille.ROSE) + "  " + StringFormat.famille("+", Famille.ROSE)
+				+ "  -  -  -  -");
+		System.out.println(StringFormat.famille(Famille.JAUNE) + "  -  -  -  "
+				+ StringFormat.famille("+", Famille.JAUNE) + "  " + StringFormat.famille("+", Famille.JAUNE) + "  "
+				+ StringFormat.famille("+", Famille.JAUNE) + "  " + StringFormat.famille("+", Famille.JAUNE) + "  "
+				+ StringFormat.famille("+", Famille.JAUNE) + "  " + StringFormat.famille("+", Famille.JAUNE) + "  "
+				+ StringFormat.famille("+", Famille.JAUNE) + "  -  -  -");
+		System.out.println(StringFormat.famille(Famille.VIOLET) + " -  -  -  -  "
+				+ StringFormat.famille("+", Famille.VIOLET) + "  " + StringFormat.famille("+", Famille.VIOLET) + "  "
+				+ StringFormat.famille("+", Famille.VIOLET) + "  " + StringFormat.famille("+", Famille.VIOLET) + "  "
+				+ StringFormat.famille("+", Famille.VIOLET) + "  " + StringFormat.famille("+", Famille.VIOLET) + "  "
+				+ StringFormat.famille("+", Famille.VIOLET) + "  -  -");
+		System.out.println(StringFormat.famille(Famille.ROUGE) + "  -  -  -  -  -  "
+				+ StringFormat.famille("+", Famille.ROUGE) + "  " + StringFormat.famille("+", Famille.ROUGE) + "  "
+				+ StringFormat.famille("+", Famille.ROUGE) + "  " + StringFormat.famille("+", Famille.ROUGE) + "  "
+				+ StringFormat.famille("+", Famille.ROUGE) + "  " + StringFormat.famille("+", Famille.ROUGE) + "  "
+				+ StringFormat.famille("+", Famille.ROUGE) + "  -");
+		System.out.println(StringFormat.famille(Famille.BLEU) + "   -  -  -  -  -  -  "
+				+ StringFormat.famille("+", Famille.BLEU) + "  " + StringFormat.famille("+", Famille.BLEU) + "  "
+				+ StringFormat.famille("+", Famille.BLEU) + "  " + StringFormat.famille("+", Famille.BLEU) + "  "
+				+ StringFormat.famille("+", Famille.BLEU) + "  " + StringFormat.famille("+", Famille.BLEU) + "  "
+				+ StringFormat.famille("+", Famille.BLEU));
 		System.out.print(">> ");
 	}
 

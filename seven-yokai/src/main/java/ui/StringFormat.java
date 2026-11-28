@@ -72,25 +72,29 @@ public class StringFormat {
 	 * \return une chaine de caractères à insérer pour afficher la famille avec la
 	 * couleur correspondante.
 	 */
-	public static String famille(Famille famille) {
+	public static String famille(String input, Famille famille) {
 		switch (famille) {
 		case VERT:
-			return BOLD + "\u001B[38;5;40m" + famille + RESET; //
+			return BOLD + "\u001B[38;5;40m" + input + RESET;
 		case GRIS:
-			return BOLD + "\u001B[38;5;103m" + famille + RESET;
+			return BOLD + "\u001B[38;5;103m" + input + RESET;
 		case ROSE:
-			return BOLD + "\u001B[38;5;207m" + famille + RESET;
+			return BOLD + "\u001B[38;5;207m" + input + RESET;
 		case JAUNE:
-			return BOLD + "\u001B[38;5;221m" + famille + RESET;
+			return BOLD + "\u001B[38;5;221m" + input + RESET;
 		case VIOLET:
-			return BOLD + "\u001B[38;5;141m" + famille + RESET;
+			return BOLD + "\u001B[38;5;141m" + input + RESET;
 		case ROUGE:
-			return BOLD + "\u001B[38;5;202m" + famille + RESET;
+			return BOLD + "\u001B[38;5;202m" + input + RESET;
 		case BLEU:
-			return BOLD + "\u001B[38;5;33m" + famille + RESET;
+			return BOLD + "\u001B[38;5;33m" + input + RESET;
 		default:
-			return BOLD + famille + RESET;
+			return BOLD + input + RESET;
 		}
+	}
+
+	public static String famille(Famille famille) {
+		return famille("" + famille, famille);
 	}
 
 	/*

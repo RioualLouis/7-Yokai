@@ -29,12 +29,11 @@ public class Main {
 
 		// Ajout des joueurs (manuel) ----------
 
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < 3; i++) {
 			moteurDeJeu.ajouterParticipant(pseudosBot[i], new BotAleatoire(random));
 		}
 
 		// Ajout d'un joueur humain
-		moteurDeJeu.ajouterParticipant("Éléa", new JoueurHumainConsole(scanner, List.of(affichageConsole)));
 
 		moteurDeJeu.ajouterParticipant("Louis", new JoueurHumainConsole(scanner, List.of(affichageConsole)));
 
@@ -44,6 +43,7 @@ public class Main {
 
 		System.out.println(StringFormat
 				.emph("Les gagnants sont ... " + gagnants[0].getName() + " et " + gagnants[1].getName() + " !"));
+		System.out.println(StringFormat.std("" + random.getSeed()));
 
 		scanner.close();
 	}

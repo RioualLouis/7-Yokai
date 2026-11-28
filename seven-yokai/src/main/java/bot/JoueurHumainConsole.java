@@ -58,11 +58,32 @@ public class JoueurHumainConsole implements Strategie {
 
 			switch (vue.phase()) {
 			case ECHANGE -> {
-				return new int[] { Integer.parseInt(arguments[0]), Integer.parseInt(arguments[1]),
-						Integer.parseInt(arguments[2]) };
+				switch (arguments[0]) {
+				case "repartition", "r" -> {
+					observateurs.forEach(o -> o.grilleCartesDemandee());
+
+					scanner.reset();
+					continue;
+				}
+				default -> {
+					return new int[] { Integer.parseInt(arguments[0]), Integer.parseInt(arguments[1]),
+							Integer.parseInt(arguments[2]) };
+				}
+				}
 			}
+
 			case JEU -> {
-				return new int[] { Integer.parseInt(arguments[0]) };
+				switch (arguments[0]) {
+				case "repartition", "r" -> {
+					observateurs.forEach(o -> o.grilleCartesDemandee());
+
+					scanner.reset();
+					continue;
+				}
+				default -> {
+					return new int[] { Integer.parseInt(arguments[0]) };
+				}
+				}
 			}
 			}
 		}
@@ -80,11 +101,13 @@ public class JoueurHumainConsole implements Strategie {
 	private boolean reponseValide(String input, Phase phase, List<Integer> indicesJouables) {
 		Pattern pattern = Pattern.compile("");
 
+		String repartition = "r|repartition";
+
 		switch (phase) {
 		case ECHANGE -> {
 			String choix = "[0-9]{1,2} [0-9]{1,2} [0-9]{1,2}";
 
-			pattern = Pattern.compile(choix);
+			pattern = Pattern.compile(choix + "|" + repartition);
 		}
 		case JEU -> {
 			String choix = "";
@@ -92,7 +115,7 @@ public class JoueurHumainConsole implements Strategie {
 				choix += (i < indicesJouables.size() - 1) ? indicesJouables.get(i) + "|" : indicesJouables.get(i);
 			}
 
-			pattern = Pattern.compile(choix);
+			pattern = Pattern.compile(choix + "|" + repartition);
 		}
 		}
 
