@@ -146,14 +146,6 @@ public class Pli {
 			if (indicesJouables.size() > 0)
 				return indicesJouables;
 
-			// Famille atout check
-			for (Carte carte : mainJoueur) {
-				if (carte.famille() == atout)
-					indicesJouables.add(mainJoueur.indexOf(carte));
-			}
-
-			if (indicesJouables.size() > 0)
-				return indicesJouables;
 		}
 		// Sinon on donne toute la main
 		for (Carte carte : mainJoueur) {
