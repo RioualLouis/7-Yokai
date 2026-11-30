@@ -77,8 +77,7 @@ public class Manche {
 		observateurs.forEach(o -> o.atoutRevele(atout));
 
 		// Échange de cartes entre les joueurs.
-		// Construction de la vue pour le joueur.
-		for (Equipe equipe : equipes) {
+		for (Equipe equipe : this.equipes) {
 			echangerCartes(equipe.getSlot1(), equipe.getSlot2());
 		}
 	}
@@ -172,21 +171,45 @@ public class Manche {
 				List.of());
 		VueJoueur vueJ2 = VueJoueur.construireVue(j2.getId(), Phase.ECHANGE, this, new Pli(this.observateurs),
 				List.of());
+		Carte[] cartesEchangeesJ1 = new Carte[3];
+		Carte[] cartesEchangeesJ2 = new Carte[3];
 
+		// Envoi aux observateurs :
+		this.observateurs.forEach(o -> o.echangeDebute(vueJ1));
 		int[] indicesTeamMate1 = j1.getStrategie().choisirCartesEchange(vueJ1);
+
+		// Envoi aux observateurs :
+		this.observateurs.forEach(o -> o.echangeDebute(vueJ2));
 		int[] indicesTeamMate2 = j2.getStrategie().choisirCartesEchange(vueJ2);
 
 		Carte[] tmp = new Carte[3];
-		for (int i = 0; i < indicesTeamMate1.length; i++)
-			tmp[i] = j1.getMain().get(indicesTeamMate1[i]);
+		for (int i = 0; i < indicesTeamMate1.length; i++) {
+			tmp[i] = j1.getCarte(indicesTeamMate1[i]);
+			cartesEchangeesJ1[i] = j1.getCarte(indicesTeamMate1[i]);
+		}
 
 		// Remplacer les cartes du joueur 1
-		for (int i = 0; i < indicesTeamMate1.length; i++)
+		for (int i = 0; i < indicesTeamMate1.length; i++) {
 			j1.remplacerCarte(indicesTeamMate1[i], j2.getCarte(indicesTeamMate2[i]));
+			cartesEchangeesJ2[i] = j2.getCarte(indicesTeamMate2[i]);
+		}
+		j1.triMain();
 
 		// Remplacer les cartes du joueur 2
-		for (int i = 0; i < indicesTeamMate2.length; i++)
+		for (int i = 0; i < indicesTeamMate2.length; i++) {
 			j2.remplacerCarte(indicesTeamMate2[i], tmp[i]);
+		}
+		j2.triMain();
+
+		// Construction des vue de fin d'échange.
+		VueJoueur vueFinJ1 = VueJoueur.construireVue(j1.getId(), Phase.ECHANGE, this, new Pli(this.observateurs),
+				List.of());
+		VueJoueur vueFinJ2 = VueJoueur.construireVue(j2.getId(), Phase.ECHANGE, this, new Pli(this.observateurs),
+				List.of());
+
+		// Envoi aux observateurs :
+		this.observateurs.forEach(o -> o.echangeTermine(vueFinJ1, cartesEchangeesJ2));
+		this.observateurs.forEach(o -> o.echangeTermine(vueFinJ2, cartesEchangeesJ1));
 	}
 
 	/*
@@ -196,18 +219,18 @@ public class Manche {
 		int nombrePlis = 0;
 		int conditionFin = 0;
 		Joueur vainqueurPli = null;
-		Equipe equipeGagnante = null;
-		Pli pliCourant;
+		Equipe equipeVainqueurPli = null;
+		Equipe gagnants = null;
 
 		// Les plis s'enchainent tant qu'une condition de fin de manche n'est pas
 		// remplie.
 		while (conditionFin == 0) {
-			pliCourant = new Pli(this.observateurs);
+			Pli pliCourant = new Pli(this.observateurs);
 
 			vainqueurPli = pliCourant.jouerPli(this);
-			equipeGagnante = vainqueurPli.getEquipe();
+			equipeVainqueurPli = vainqueurPli.getEquipe();
 
-			equipeGagnante.attribuerPli(1);
+			equipeVainqueurPli.attribuerPli(1);
 
 			nombrePlis++;
 			historique
@@ -217,29 +240,32 @@ public class Manche {
 			premierJoueur = joueurs.indexOf(vainqueurPli);
 		}
 
-		if (equipeGagnante == null)
+		if (equipeVainqueurPli == null)
 			throw new Exception("Manche non conclue, absence de vainqueur.");
 
 		// Attribution du point de manche en fonction de la condition de fin.
 		switch (conditionFin) {
 		case 1 -> {
 			for (Equipe e : equipes) {
-				if (e.getBossGagnes() == 4)
-					e.incrementerManchesGagnees();
+				if (e.getBossGagnes() >= 4)
+					gagnants = e;
 			}
 		}
 		case 2 -> {
 			for (Equipe e : equipes) {
 				if (e.getPlisGagnes() != 7)
-					e.incrementerManchesGagnees();
+					gagnants = e;
 			}
 		}
 		case 3 -> {
-			equipeGagnante.incrementerManchesGagnees();
+			gagnants = equipeVainqueurPli;
 		}
 		}
+		gagnants.incrementerManchesGagnees();
+		final Equipe equipeGagnante = gagnants;
+
 		// Envoyer aux observateurs
-		observateurs.forEach(o -> o.mancheRemportee());
+		observateurs.forEach(o -> o.mancheRemportee(equipeGagnante));
 
 		return vainqueurPli;
 	}
@@ -249,7 +275,7 @@ public class Manche {
 		boolean cond2 = false;
 
 		for (Equipe e : equipes) {
-			cond1 = cond1 || e.getBossGagnes() == 4;
+			cond1 = cond1 || e.getBossGagnes() >= 4;
 			cond2 = cond2 || e.getPlisGagnes() == 7;
 		}
 

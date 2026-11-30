@@ -30,6 +30,7 @@ public class Joueur {
 	 * La main d'un joueur ne peut contenir que 12 cartes au maximum.
 	 */
 	public Joueur(int id, Strategie jType, Equipe jEquipe, String inputName) {
+		this.id = id;
 		this.name = inputName;
 		type = jType;
 		equipe = jEquipe;
@@ -109,20 +110,26 @@ public class Joueur {
 			main.add(mainPiochee[i]);
 		}
 
-		triMain(main);
+		this.triMain();
 	}
 
-	private void triMain(List<Carte> main) {
-		for (int i = 1; i < main.size(); i++) {
-			Carte key = main.get(i);
+	public void reinitialiserMain() {
+		while (main.size() > 0)
+			main.removeFirst();
+	}
+
+	public void triMain() {
+		for (int i = 1; i < this.main.size(); i++) {
+			Carte key = this.main.get(i);
 			int j = i - 1;
 
-			while (j >= 0 && (main.get(j).famille().getFin() > key.famille().getFin()
-					|| (main.get(j).famille().getFin() == key.famille().getFin() && main.get(j).num() > key.num()))) {
-				main.set(j + 1, main.get(j));
+			while (j >= 0 && (this.main.get(j).famille().getFin() > key.famille().getFin()
+					|| (this.main.get(j).famille().getFin() == key.famille().getFin()
+							&& this.main.get(j).num() > key.num()))) {
+				this.main.set(j + 1, this.main.get(j));
 				j--;
 			}
-			main.set(j + 1, key);
+			this.main.set(j + 1, key);
 		}
 	}
 

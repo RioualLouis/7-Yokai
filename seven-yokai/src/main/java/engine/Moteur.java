@@ -1,6 +1,7 @@
 package engine;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import model.Equipe;
@@ -128,8 +129,11 @@ public class Moteur {
 	 * 
 	 * \param seed La graine à utiliser pour initialiser l'aléatoire.
 	 */
-	public Joueur[] lancerPartie() throws Exception {
+	public Equipe lancerPartie() throws Exception {
 		Joueur dernierVainqueur = null;
+
+		// Hook observateurs : SEED
+		observateurs.forEach(o -> o.seed(this.rng));
 
 		while (!finPartie()) {
 			Manche mancheActuelle = new Manche(List.of(participants), List.of(equipes), dernierVainqueur, rng,
@@ -141,12 +145,11 @@ public class Moteur {
 			}
 		}
 
-		Joueur[] gagnants = new Joueur[2];
-		int n = 0;
-		for (int i = 0; i < participants.length; i++) {
-			if (participants[i].getEquipe().getManchesRemportees() == 2)
-				gagnants[n++] = participants[i];
-		}
+		Equipe gagnants = Arrays.stream(this.equipes).filter(e -> e.getManchesRemportees() == 2).findFirst()
+				.orElse(null);
+
+		// Hook observateurs : FIN DE PARTIE
+		observateurs.forEach(o -> o.partieRemportee(gagnants));
 
 		return gagnants;
 	}

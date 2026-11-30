@@ -1,6 +1,10 @@
 package engine;
 
+import java.util.List;
+import java.util.Scanner;
+
 import bot.BotAleatoire;
+import bot.JoueurHumainConsole;
 import model.Joueur;
 import ui.AffichageConsole;
 
@@ -9,24 +13,35 @@ public class Main {
 		Aleatoire random = new Aleatoire();
 		Moteur moteurDeJeu = new Moteur(random);
 
+		Scanner scanner = new Scanner(System.in);
+
+		// Ajout des observateurs
+
+		AffichageConsole affichageConsole = new AffichageConsole(scanner);
+		moteurDeJeu.attacher(affichageConsole);
+
+		// Choix des noms pour les bots
 		String[] pseudosBot = new String[4];
 		int[] selectedNames = random.randomSample(4, 0, Joueur.TROMBINOSCOPE.length);
 		for (int i = 0; i < pseudosBot.length; i++)
 			pseudosBot[i] = Joueur.TROMBINOSCOPE[selectedNames[i]];
 
-		for (int i = 0; i < 4; i++) {
-			// Type du joueur à modifier pour suivre les paramètres de la partie (bot ou
-			// joueur physique)
+		// Ajout des joueurs (manuel) ----------
+
+		for (int i = 0; i < 2; i++) {
 			moteurDeJeu.ajouterParticipant(pseudosBot[i], new BotAleatoire(random));
 		}
 
-		// Ajout des observateurs
-		AffichageConsole affichageConsole = new AffichageConsole();
-		moteurDeJeu.attacher(affichageConsole);
+		// Ajout d'un joueur humain
 
-		Joueur[] gagnants = moteurDeJeu.lancerPartie();
+		moteurDeJeu.ajouterParticipant("Louis", new JoueurHumainConsole(scanner, List.of(affichageConsole)));
 
-		System.out.println(
-				"Les gagnants sont ... Joueur " + gagnants[0].getName() + " et Joueur " + gagnants[1].getName());
+		moteurDeJeu.ajouterParticipant("Baobab", new JoueurHumainConsole(scanner, List.of(affichageConsole)));
+
+		// ------------------------------------
+
+		moteurDeJeu.lancerPartie();
+
+		scanner.close();
 	}
 }

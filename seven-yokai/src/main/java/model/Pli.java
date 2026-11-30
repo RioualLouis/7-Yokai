@@ -186,6 +186,10 @@ public class Pli {
 
 			// Créer la vue du joueur pour qu'il fasse son choix
 			VueJoueur vue = VueJoueur.construireVue(indiceJoueur, Phase.JEU, manche, this, indicesJouables);
+
+			// Envoi aux observateurs :
+			this.observateurs.forEach(o -> o.tourDebute(vue));
+
 			int choix = joueur.getStrategie().choisirCarte(vue);
 			Carte carteJouee = joueur.getCarte(choix);
 			joueur.retirerCarte(choix);
@@ -228,7 +232,8 @@ public class Pli {
 		vainqueur.getEquipe().attribuerBoss(nombreBoss);
 
 		// Envoi aux observateurs :
-		this.observateurs.forEach(o -> o.pliRemporte(this.vainqueur));
+		VueJoueur vueFinPli = VueJoueur.construireVue(vainqueur.getId(), Phase.JEU, manche, this, List.of());
+		this.observateurs.forEach(o -> o.pliRemporte(vueFinPli, vainqueur.getId()));
 
 		return vainqueur;
 	}
