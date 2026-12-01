@@ -6,19 +6,11 @@ import java.util.Scanner;
 import bot.BotAleatoire;
 import bot.JoueurHumainConsole;
 import model.Joueur;
-import ui.AffichageConsole;
 
 public class Main {
 	public static void main(String[] args) throws Exception {
-		Aleatoire random = new Aleatoire();
-		Moteur moteurDeJeu = new Moteur(random);
 
 		Scanner scanner = new Scanner(System.in);
-
-		// Ajout des observateurs
-
-		AffichageConsole affichageConsole = new AffichageConsole(scanner);
-		moteurDeJeu.attacher(affichageConsole);
 
 		// Choix des noms pour les bots
 		String[] pseudosBot = new String[4];
