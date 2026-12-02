@@ -97,7 +97,7 @@ public class Equipe {
 	 * \param joueur Joueur à ajouter à l'équipe. \param slot Place où ajouter le
 	 * joueur.
 	 */
-	public void ajouteMembre(Joueur joueur, int slot) throws Exception {
+	public void ajouteMembre(Joueur joueur, int slot) {
 		switch (slot) {
 		case 1 -> {
 			fillSlot1(joueur);
