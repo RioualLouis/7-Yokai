@@ -10,7 +10,8 @@ public class Main {
 
 		Scanner scanner = new Scanner(System.in);
 
-		Moteur moteur = FabriquePartie.creer(new TypeJoueur[] { TypeJoueur.BOT_ALEATOIRE }, List.of(), scanner);
+		Moteur moteur = FabriquePartie.creer(new TypeJoueur[] { TypeJoueur.HUMAIN, TypeJoueur.HUMAIN,
+				TypeJoueur.BOT_ALEATOIRE, TypeJoueur.BOT_ALEATOIRE }, List.of("Kiwi", "Princess"), scanner);
 
 		moteur.lancerPartie();
 
