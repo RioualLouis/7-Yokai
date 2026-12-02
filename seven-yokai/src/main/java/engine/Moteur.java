@@ -81,7 +81,7 @@ public class Moteur {
 	 * Le participant rejoint une équipe existante, ou en créé une nouvelle s'il n'y
 	 * en a pas.
 	 */
-	public void ajouterParticipant(String nom, Strategie type) throws Exception {
+	public void ajouterParticipant(String nom, Strategie type) {
 		Equipe equipe = null;
 		int slot = 0;
 
